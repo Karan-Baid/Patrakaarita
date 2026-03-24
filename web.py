@@ -106,11 +106,9 @@ async def analyze_url(data: UrlRequest):
 		if "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg:
 			return (
 				"⚠️ API RATE LIMIT EXCEEDED\n\n"
-				"The Google Gemini API has reached its rate limit.\n"
-				"Free tier limit: 5 requests per minute for gemini-2.5-flash\n\n"
+				"The Google Gemini API has reached its rate limit.\n\n"
 				"Please wait 30-60 seconds and try again.\n\n"
-				"Tip: Consider using a different model or upgrading your API plan.\n"
-				"Monitor usage at: https://ai.dev/usage?tab=rate-limit"
+				"Tip: Consider upgrading your API plan for higher limits."
 			)
 		elif "503" in error_msg or "UNAVAILABLE" in error_msg:
 			return (

@@ -2,10 +2,10 @@ from crewai import Agent
 from dotenv import load_dotenv
 load_dotenv()
 import os
-from tools import tool
+from tools import tool, scrape_tool
 
-# Using Groq for excellent rate limits (30 RPM) and blazing fast inference
-llm = "groq/llama-3.3-70b-versatile"
+# Google Gemini 2.5 Flash - fast, cost-effective with reasoning support
+llm = "gemini/gemini-2.5-flash"
 
 researcher=Agent(
     role="Web Content Extractor",
@@ -15,7 +15,7 @@ researcher=Agent(
     verbose=True,
     memory=True,
     allow_delegation=False,  # Prevent delegation to reduce API calls
-    tools=[tool]
+    tools=[tool, scrape_tool]
 )
 
 analyst=Agent(

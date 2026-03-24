@@ -1,7 +1,7 @@
 from crewai import Task
 from pydantic import BaseModel, Field
 from agents import researcher, analyst
-from tools import tool
+from tools import tool, scrape_tool
 
 
 class ResearchOutput(BaseModel):
@@ -40,13 +40,19 @@ class AnalysisOutput(BaseModel):
 
 research_task = Task(
     description=(
-        "Use the provided URL ({url}) to fetch and extract the main body text of the news article. "
-        "Include the title, author (if available), publication date, and all main text paragraphs. "
-        "Remove unrelated content like ads, navigation, and comments."
+        "Retrieve and extract the full content of the news article at this URL: {url}\n"
+        "STEP 1: Use the ScrapeWebsiteTool to directly scrape the article content from the URL.\n"
+        "STEP 2: If scraping fails or returns empty content, use the SerperDevTool search tool with the URL as a query to find relevant information.\n"
+        "From the retrieved content, extract:\n"
+        "- The article title\n"
+        "- Author name (if available)\n"
+        "- Publication date\n"
+        "- All main text paragraphs (clean content without ads, navigation, or comments)\n"
+        "IMPORTANT: The main_content field MUST contain the full article text. Do NOT return empty content."
     ),
     expected_output="Structured article data with title, author, date, and clean main content.",
     agent=researcher,
-    tools=[tool],
+    tools=[tool, scrape_tool],
     output_pydantic=ResearchOutput
 )
 

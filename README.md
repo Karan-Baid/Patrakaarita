@@ -1,301 +1,146 @@
 # Patrakaarita 📰
 
-AI-powered news article analysis using CrewAI multi-agent system with Pydantic structured outputs and Groq LLM integration.
+**Patrakaarita** is an AI-powered news article analysis system that leverages a **CrewAI multi-agent system** to extract, analyze, and objectively report on news content. Built with **Google Gemini 2.5 Flash** for sophisticated reasoning and **Pydantic** for structured, validated outputs.
 
 ---
 
 ## ✨ Features
 
-- **🤖 Multi-Agent Architecture** - Researcher extracts content, Analyst evaluates claims and bias
-- **⚡ Blazing Fast** - Powered by Groq (world's fastest LLM inference) 
-- **📊 Structured Outputs** - Pydantic models ensure clean, validated results (no LLM "thinking")
-- **🌐 Web Interface** - FastAPI endpoint with HTML frontend
-- **🛡️ Robust Error Handling** - Graceful handling of API errors and rate limits
-- **🔧 Modern Tooling** - UV environment management with pyproject.toml
+- **🤖 Intelligent Multi-Agent Architecture**: 
+  - **Web Content Extractor**: Uses Serper-based search queries to find and cleanly extract article content, including title, author, and date.
+  - **AI Critical Thinking Partner**: Analyzes claims, detects tone/bias, and generates verification questions without making subjective truth judgments.
+- **📊 Structured & Validated Outputs**: Utilizing Pydantic models to ensure reports are clean, consistent, and free from LLM "mental chatter."
+- **🌐 Dual Interface**: Supports both a sleek **FastAPI** web endpoint (with HTML/CSS frontend) and a modern **Streamlit** dashboard.
+- **🛡️ Resilience**: Robust error handling for API rate limits and connection issues.
+- **🔧 Modern Python Tooling**: Managed entirely with **UV** for lighting-fast dependency resolution and deterministic environments.
 
 ---
 
 ## 🏗️ Architecture
 
 ### Agents
-- **Web Content Extractor** - Fetches and cleans article content from URLs
-- **AI Critical Thinking Partner** - Analyzes claims, tone, biases, and verification questions
+1. **Web Content Extractor** (Researcher): Specialized in finding the needle in the haystack. Uses a search-based strategy to bypass complex HTML parsing issues and extract the raw signal from the noise of modern news sites.
+2. **AI Critical Thinking Partner** (Analyst): A media literacy expert that breaks down text into factual claims, analyzes linguistic tone, identifies red flags (bias, omission), and provides actionable verification steps for the reader.
 
 ### Tech Stack
-- **Framework**: CrewAI (multi-agent orchestration)
-- **LLM**: Groq (llama-3.3-70b-versatile)
-- **Web**: FastAPI + Jinja2 templates
-- **Validation**: Pydantic models
-- **Tools**: SerperDevTool (web search)
-- **Environment**: UV package manager
+- **Orchestration**: [CrewAI](https://crewai.com) (Multi-agent workflows)
+- **Primary LLM**: **Google Gemini 2.5 Flash** (via LiteLLM)
+- **Secondary LLM**: Groq Llama 3.3 (Configuration supported)
+- **Web Frameworks**: FastAPI (Web API) & Streamlit (Dashboard)
+- **Data Integrity**: Pydantic v2
+- **Search Infrastructure**: Serper.dev API
+- **Environment Management**: [astral-sh/uv](https://github.com/astral-sh/uv)
 
 ---
 
 ## 📋 Requirements
 
-- **Python 3.10+** (3.11 recommended)
-- **UV** package manager ([Install UV](https://github.com/astral-sh/uv))
-- **Groq API Key** ([Get Free API Key](https://console.groq.com))
-- **Serper API Key** ([Get Free API Key](https://serper.dev))
+- **Python 3.10+** (3.11+ recommended)
+- **Google AI API Key** (for Gemini 2.5) or **Groq API Key**
+- **Serper API Key** (for web searching/extraction)
+- **UV** installed on your system
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone the Repository
+### 1. Project Setup
 
 ```bash
-git clone https://github.com/Karan-Baid/Patrakaarita.git
-cd Patrakaarita
+# Clone the repository
+git clone https://github.com/Karan-Baid/Patrakaarita-main.git
+cd Patrakaarita-main/Patrakaarita
+
+# Initialize environment and install dependencies using UV
+uv sync
 ```
 
-### 2. Create Virtual Environment
-
-```bash
-uv venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
-
-### 3. Install Dependencies
-
-```bash
-uv pip install fastapi uvicorn "crewai[google-genai]" langchain-google-genai python-dotenv crewai-tools litellm
-```
-
-Or install from pyproject.toml:
-```bash
-uv pip install -e .
-```
-
-### 4. Set Up Environment Variables
+### 2. Configure Environment
 
 Create a `.env` file in the project root:
 
 ```env
-GROQ_API_KEY=your_groq_api_key_here
+GOOGLE_API_KEY=your_google_api_key_here
 SERPER_API_KEY=your_serper_api_key_here
+# Optional:
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
-### 5. Run the Application
+### 3. Launch the Application
 
-**Web Interface:**
+**Run the Streamlit Dashboard (Recommended):**
 ```bash
-uvicorn web:app --reload
+uv run streamlit run streamlit_app.py
 ```
-Then open http://localhost:8000 in your browser.
 
-**CLI Mode:**
+**Run the FastAPI Web Server:**
 ```bash
-python crew.py
+uv run uvicorn web:app --reload
 ```
+Navigate to `http://localhost:8000` to use the web interface.
+
+**Run in CLI Mode:**
+```bash
+uv run python crew.py
+```
+
+---
+
+## 🔧 How It Works (The "Signal" Strategy)
+
+### Phase 1: Contextual Research
+The **Web Content Extractor** doesn't just "scrape" a page. It uses a **Search-Driven Extraction** strategy:
+- It treats the provided URL as a search query.
+- Using **SerperDevTool**, it retrieves the indexed content of the article.
+- This effectively bypasses many modern anti-bot detections and avoids "Extraction Errors" common in literal HTML parsers when handling JavaScript-heavy news sites (like Times of India or Indian Express).
+
+### Phase 2: Structured Analysis
+The **AI Critical Thinking Partner** processes the extracted text to generate:
+- **Core Claims**: 3-5 high-level factual assertions.
+- **Tone Analysis**: Objective classification of the language (e.g., "persuasive yet neutral").
+- **Red Flags**: Specific indicators of bias, logical fallacies, or weak sourcing.
+- **Verification Questions**: Empowering the user with specific questions to fact-check the article themselves.
 
 ---
 
 ## 📁 Project Structure
 
-```
-patrakaarita/
-├── agents.py           # Agent definitions (Researcher, Analyst)
-├── tasks.py            # Task definitions + Pydantic models
-├── crew.py             # Crew orchestration + CLI entrypoint
-├── web.py              # FastAPI web server
-├── tools.py            # External tools (SerperDevTool)
-├── pyproject.toml      # UV dependencies
-├── templates/          # HTML templates
-├── static/             # CSS styles
-└── output/             # Generated reports (gitignored)
+```text
+Patrakaarita/
+├── agents.py           # CrewAI Agent definitions & LLM configuration
+├── tasks.py            # Task instructions & Pydantic output schemas
+├── crew.py             # System orchestration & core logic
+├── web.py              # FastAPI server implementation
+├── streamlit_app.py    # Streamlit dashboard implementation
+├── tools.py            # SerperDevTool initialization
+├── pyproject.toml      # UV dependency & project configuration
+├── templates/          # HTML templates for FastAPI
+├── static/             # CSS & frontend assets
+└── .env                # Private API keys (gitignored)
 ```
 
 ---
 
-## 🔧 How It Works
+## ⚙️ Model Configuration
 
-### 1. **Research Task**
-- Takes a news article URL as input
-- Uses SerperDevTool to fetch article content
-- Extracts title, author, date, and main content
-- Returns structured `ResearchOutput` Pydantic model
+Current configuration uses **Gemini 2.5 Flash** as the default for its high reasoning capabilities and generous API limits.
 
-### 2. **Analysis Task**
-- Receives article content from Research Task
-- Analyzes using Groq LLM (llama-3.3-70b-versatile)
-- Generates structured `AnalysisOutput` containing:
-  - **Core Claims** (3-5 main factual claims)
-  - **Tone Analysis** (neutral, emotional, persuasive, etc.)
-  - **Red Flags** (bias indicators, weak reporting)
-  - **Verification Questions** (3-4 questions to verify claims)
-  - **Named Entities** (people, organizations, locations)
-  - **Opposing Viewpoint** (hypothetical counter-perspective)
+| Provider | Model | Free Tier RPM | Status |
+|----------|-------|---------------|--------|
+| **Google** | **gemini-2.5-flash** | **10 RPM** | **Active** |
+| Google | gemini-2.5-pro | 2 RPM | Optional |
+| Groq | llama-3.3-70b | 30 RPM | Optional |
 
-### 3. **Output Formatting**
-- Pydantic models ensure structured, validated data
-- Web endpoint formats data into clean text report
-- No LLM "thinking" or reasoning text in output
-
----
-
-## 🎯 Usage
-
-### Web Interface
-
-1. Navigate to http://localhost:8000
-2. Enter a news article URL
-3. Click "Analyze"
-4. View formatted analysis report
-
-### CLI Mode
-
-```bash
-python crew.py
-```
-
-Edit the `sample_url` in `crew.py` to analyze different articles.
-
-### Programmatic Usage
-
+To switch models, edit `agents.py`:
 ```python
-from crew import run_crew_for_url
-
-result = run_crew_for_url("https://example.com/news-article")
-analysis = result.tasks_output[-1].pydantic
-print(f"Core Claims: {analysis.core_claims}")
-```
-
----
-
-## ⚙️ Configuration
-
-### Change LLM Model
-
-Edit `agents.py`:
-
-```python
-# Current: Groq llama-3.3-70b-versatile
-llm = "groq/llama-3.3-70b-versatile"
-
-# Alternative Groq models:
-# llm = "groq/llama-3.1-70b-versatile"
-# llm = "groq/mixtral-8x7b-32768"
-
-# Google Gemini (if you have API key):
-# llm = "google/gemini-1.5-flash"
-```
-
-### Rate Limits
-
-| Provider | Model | Free Tier RPM |
-|----------|-------|---------------|
-| Groq | llama-3.3-70b-versatile | **30 RPM** ✅ |
-| Groq | llama-3.1-70b-versatile | 30 RPM |
-| Google | gemini-1.5-flash | 15 RPM |
-| Google | gemini-2.5-flash | 5 RPM |
-
----
-
-## 🛠️ Troubleshooting
-
-### Rate Limit Errors
-If you hit rate limits, the app will show user-friendly error messages. Wait 30-60 seconds and try again.
-
-### Missing Dependencies
-```bash
-# Install apscheduler to suppress litellm warnings (optional)
-uv pip install apscheduler
-```
-
-### API Key Issues
-Ensure your `.env` file has valid API keys:
-```env
-GROQ_API_KEY=gsk_...
-SERPER_API_KEY=...
-```
-
-### Import Errors
-Make sure the virtual environment is activated:
-```bash
-source .venv/bin/activate
-```
-
----
-
-## 📊 Output Format
-
-```
-CORE CLAIMS
-============================================================
-1. [Factual claim from article]
-2. [Factual claim from article]
-...
-
-LANGUAGE & TONE ANALYSIS
-============================================================
-[Tone classification and analysis]
-
-POTENTIAL RED FLAGS
-============================================================
-1. [Bias indicator or weak reporting sign]
-...
-
-VERIFICATION QUESTIONS
-============================================================
-1. [Question to verify claims]
-...
-
-NAMED ENTITY RECOGNITION (BONUS)
-============================================================
-PEOPLE:
-  - [Person name]
-ORGANIZATIONS:
-  - [Organization name]
-...
-
-OPPOSING VIEWPOINT (BONUS)
-============================================================
-[Hypothetical counter-perspective]
-```
-
----
-
-## 🚦 Development
-
-### Setup Development Environment
-
-```bash
-# Clone and setup
-git clone https://github.com/Karan-Baid/Patrakaarita.git
-cd Patrakaarita
-uv venv
-source .venv/bin/activate
-uv pip install -e .
-
-# Run with auto-reload
-uvicorn web:app --reload
-```
-
-### Run Syntax Checks
-
-```bash
-python -m py_compile agents.py tasks.py crew.py web.py
+llm = "gemini/gemini-2.5-flash" # Current
+# OR
+llm = "groq/llama-3.3-70b-versatile" # Alternative
 ```
 
 ---
 
 ## 📝 License
+MIT License. Created by [Karan Baid](https://github.com/Karan-Baid).
 
-This project is open source and available under the MIT License.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to open issues or submit pull requests.
-
----
-
-## 📧 Contact
-
-Created by [Karan Baid](https://github.com/Karan-Baid)
-
----
-
-**Built with ❤️ using CrewAI, Groq, and Pydantic**
+**Built with ❤️ using CrewAI, Google Gemini, and UV.**

@@ -181,16 +181,15 @@ VERIFICATION QUESTIONS
                     st.error("""
                     ⚠️ **API Rate Limit Exceeded**
                     
-                    The Groq API has reached its rate limit.  
-                    Free tier limit: 30 requests per minute
+                    The AI provider has reached its rate limit.  
                     
-                    Please wait 30-60 seconds and try again.
+                    Please wait a moment and try again.
                     """)
                 elif "503" in error_msg or "UNAVAILABLE" in error_msg:
                     st.error("""
                     ⚠️ **API Service Unavailable**
                     
-                    The Groq API is currently overloaded or unavailable.
+                    The AI service is currently overloaded or unavailable.
                     
                     Please try again in a few moments.
                     """)
@@ -200,7 +199,7 @@ VERIFICATION QUESTIONS
                     
                     Invalid or missing API key.
                     
-                    Please check your GROQ_API_KEY in Streamlit secrets.
+                    Please check your API keys in the `.env` file or Streamlit secrets.
                     """)
                 else:
                     st.error(f"""
