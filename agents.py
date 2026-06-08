@@ -4,8 +4,8 @@ load_dotenv()
 import os
 from tools import tool, scrape_tool
 
-# Google Gemini 2.5 Flash - fast, cost-effective with reasoning support
-llm = "gemini/gemini-2.5-flash"
+# Google Gemini 1.5 Flash - stable, free-tier friendly (2.5-flash experiences high demand/503s)
+llm = "gemini/gemini-1.5-flash"
 
 researcher=Agent(
     role="Web Content Extractor",
