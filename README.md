@@ -1,6 +1,6 @@
 # Patrakaarita 📰
 
-**Patrakaarita** is an AI-powered news article analysis system that leverages a **CrewAI multi-agent system** to extract, analyze, and objectively report on news content. Built with **Google Gemini 2.5 Flash** for sophisticated reasoning and **Pydantic** for structured, validated outputs.
+**Patrakaarita** is an AI-powered news article analysis system that leverages a **CrewAI multi-agent system** to extract, analyze, and objectively report on news content. Built with **Google Gemini 3.1 Flash-Lite** (free tier) for sophisticated reasoning and **Pydantic** for structured, validated outputs. The model is swappable via the `CREW_LLM` environment variable.
 
 ---
 
@@ -24,8 +24,8 @@
 
 ### Tech Stack
 - **Orchestration**: [CrewAI](https://crewai.com) (Multi-agent workflows)
-- **Primary LLM**: **Google Gemini 2.5 Flash** (via LiteLLM)
-- **Secondary LLM**: Groq Llama 3.3 (Configuration supported)
+- **Primary LLM**: **Google Gemini 3.1 Flash-Lite** (free tier, via LiteLLM)
+- **Fallback LLM**: OpenRouter DeepSeek Chat v3 (`:free`) — different provider, set via `CREW_LLM`
 - **Web Frameworks**: FastAPI (Web API) & Streamlit (Dashboard)
 - **Data Integrity**: Pydantic v2
 - **Search Infrastructure**: Serper.dev API
@@ -36,7 +36,7 @@
 ## 📋 Requirements
 
 - **Python 3.10+** (3.11+ recommended)
-- **Google AI API Key** (for Gemini 2.5) or **Groq API Key**
+- **Google AI (Gemini) API Key** — free at [aistudio.google.com](https://aistudio.google.com/apikey), no credit card
 - **Serper API Key** (for web searching/extraction)
 - **UV** installed on your system
 
@@ -60,11 +60,19 @@ uv sync
 Create a `.env` file in the project root:
 
 ```env
+# CrewAI routes the gemini/ model through LiteLLM, which reads GEMINI_API_KEY.
+# langchain-google-genai reads GOOGLE_API_KEY. Set both to the same key to be safe.
+GEMINI_API_KEY=your_google_api_key_here
 GOOGLE_API_KEY=your_google_api_key_here
 SERPER_API_KEY=your_serper_api_key_here
-# Optional:
-GROQ_API_KEY=your_groq_api_key_here
+# Optional — override the model without editing code (e.g. fall back to a different provider):
+# CREW_LLM=openrouter/deepseek/deepseek-chat-v3-0324:free
+# OPENROUTER_API_KEY=your_openrouter_key_here   # only needed for the OpenRouter fallback
 ```
+
+> **Deploying on Streamlit Cloud?** Add the same keys under **Settings → Secrets** (TOML format).
+> Streamlit exposes secrets as environment variables, so the app picks them up automatically.
+> A missing `GEMINI_API_KEY` in Secrets is the most common cause of auth errors on a cloud deploy.
 
 ### 3. Launch the Application
 
@@ -123,20 +131,33 @@ Patrakaarita/
 
 ## ⚙️ Model Configuration
 
-Current configuration uses **Gemini 2.5 Flash** as the default for its high reasoning capabilities and generous API limits.
+The default is **`gemini/gemini-3.1-flash-lite`** (Google AI Studio free tier). It was chosen specifically
+for this workload: a single article analysis bursts **~25–60k tokens within ~30–60s** because CrewAI
+re-sends the full article + agent backstories + tool schemas on every reasoning step. The binding limit is
+therefore **tokens-per-minute (TPM)**, not requests-per-day — at 2–3 articles/day you never approach a
+daily cap.
 
-| Provider | Model | Free Tier RPM | Status |
-|----------|-------|---------------|--------|
-| **Google** | **gemini-2.5-flash** | **10 RPM** | **Active** |
-| Google | gemini-2.5-pro | 2 RPM | Optional |
-| Groq | llama-3.3-70b | 30 RPM | Optional |
+| Provider | Model | Free TPM | Free RPM | Burst-safe here? | Notes |
+|----------|-------|----------|----------|------------------|-------|
+| **Google** | **gemini-3.1-flash-lite** | **250k** | ~15–30 | ✅ ~4× TPM headroom | **Default.** GA, low deprecation risk |
+| Google | gemini-3.5-flash | 250k | ~10 | ✅ | Works, but less RPM cushion |
+| OpenRouter | deepseek-chat-v3-0324:free | n/a | 20 (shared) | ✅ | **Fallback** — different provider |
+| Groq | llama-3.3-70b-versatile | 12k | 30 | ❌ 429 on burst | TPM < per-article burst |
+| Groq | kimi-k2 / gpt-oss | 8–10k | 30–60 | ❌ 429 on burst | TPM too low for CrewAI's token pattern |
 
-To switch models, edit `agents.py`:
-```python
-llm = "gemini/gemini-2.5-flash" # Current
-# OR
-llm = "groq/llama-3.3-70b-versatile" # Alternative
+> **Why not Groq?** Every Groq free model caps at 6k–30k TPM, which is *below* a single article's
+> ~50–60k-token burst, so it 429s on one article regardless of how few you run per day. Its smaller models
+> (Llama-3 8B, Llama-4) also produce the malformed/`<tool_call>` XML responses that CrewAI cannot parse.
+
+**To switch models, no code change is needed** — set the `CREW_LLM` environment variable (locally in `.env`
+or in Streamlit Secrets):
+```env
+CREW_LLM=gemini/gemini-3.5-flash                          # alternative Gemini
+# CREW_LLM=openrouter/deepseek/deepseek-chat-v3-0324:free  # different-provider fallback (set OPENROUTER_API_KEY)
 ```
+The default and `temperature=1.0` (required by the Gemini 3 family) are configured in
+[`agents.py`](agents.py); a `max_rpm=10` throttle in [`crew.py`](crew.py) guarantees you stay under the
+free-tier request limit.
 
 ---
 

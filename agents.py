@@ -1,11 +1,14 @@
-from crewai import Agent
+from crewai import Agent, LLM
 from dotenv import load_dotenv
 load_dotenv()
 import os
 from tools import tool, scrape_tool
 
-# Google Gemini 2.0 Flash Lite - free tier, 30 RPM, actively supported (1.5-flash deprecated on v1beta)
-llm = "gemini/gemini-2.0-flash-lite"
+# Model is selectable via CREW_LLM so we can swap providers without code changes (the old hardcoded
+# Gemini 2.0 model was shut down June 1, 2026). Default: gemini-3.1-flash-lite — free, no credit card,
+# 250k TPM (~4x our per-article token burst) and GA through ~May 2027. temperature=1.0 is required by
+# the Gemini 3 family and reduces tool-call looping. Fallback: CREW_LLM=openrouter/deepseek/deepseek-chat-v3-0324:free
+llm = LLM(model=os.getenv("CREW_LLM", "gemini/gemini-3.1-flash-lite"), temperature=1.0)
 
 researcher=Agent(
     role="Web Content Extractor",

@@ -8,6 +8,7 @@ def run_crew_for_url(url: str):
         agents=[researcher, analyst],
         tasks=[research_task, analysis_task],
         process=Process.sequential,
+        max_rpm=10,   # keep under Gemini free 15 RPM (and OpenRouter 20 RPM) — hard 429 guard
     )
     return crew.kickoff(inputs={"url": url})
 
