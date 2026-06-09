@@ -35,10 +35,11 @@
 
 ## 📋 Requirements
 
-- **Python 3.10+** (3.11+ recommended)
+- **Python 3.10–3.12** (Streamlit Cloud runs 3.12; on Apple Silicon/Linux locally)
 - **Google AI (Gemini) API Key** — free at [aistudio.google.com](https://aistudio.google.com/apikey), no credit card
-- **Serper API Key** (for web searching/extraction)
-- **UV** installed on your system
+- **Serper API Key** — free at [serper.dev](https://serper.dev) (for web search/extraction)
+- **UV** installed on your system (for local runs)
+- *(Optional)* an **OpenRouter** or **Groq** key only if you switch `CREW_LLM` to those providers
 
 ---
 
@@ -60,19 +61,45 @@ uv sync
 Create a `.env` file in the project root:
 
 ```env
-# CrewAI routes the gemini/ model through LiteLLM, which reads GEMINI_API_KEY.
-# langchain-google-genai reads GOOGLE_API_KEY. Set both to the same key to be safe.
-GEMINI_API_KEY=your_google_api_key_here
-GOOGLE_API_KEY=your_google_api_key_here
+# --- REQUIRED ---
+# Google AI Studio key for the default model (gemini/gemini-3.1-flash-lite).
+# CrewAI routes through LiteLLM, which accepts EITHER of these — set both to the same
+# value to be safe (when both are present LiteLLM uses GOOGLE_API_KEY).
+GEMINI_API_KEY=your_google_ai_studio_key_here
+GOOGLE_API_KEY=your_google_ai_studio_key_here
+# Web search / scraping tool used by the researcher agent.
 SERPER_API_KEY=your_serper_api_key_here
-# Optional — override the model without editing code (e.g. fall back to a different provider):
-# CREW_LLM=openrouter/deepseek/deepseek-chat-v3-0324:free
-# OPENROUTER_API_KEY=your_openrouter_key_here   # only needed for the OpenRouter fallback
+
+# --- OPTIONAL ---
+# Override the model without editing code. Leave UNSET to use the default Gemini model.
+# CREW_LLM=gemini/gemini-3.5-flash                          # another free Gemini model
+# CREW_LLM=openrouter/deepseek/deepseek-chat-v3-0324:free   # different-provider fallback
+
+# Only needed if CREW_LLM points to an openrouter/ model (otherwise leave unset):
+# OPENROUTER_API_KEY=your_openrouter_key_here
+# Only needed if CREW_LLM points to a groq/ model (not recommended — see note below):
+# GROQ_API_KEY=your_groq_key_here
 ```
 
-> **Deploying on Streamlit Cloud?** Add the same keys under **Settings → Secrets** (TOML format).
-> Streamlit exposes secrets as environment variables, so the app picks them up automatically.
-> A missing `GEMINI_API_KEY` in Secrets is the most common cause of auth errors on a cloud deploy.
+> **⚠️ Match the key to the model.** If you set `CREW_LLM` to an `openrouter/...` model you
+> **must** also set `OPENROUTER_API_KEY`, and a `groq/...` model needs `GROQ_API_KEY`. A model
+> string with no matching key is the #1 cause of `401 Unauthorized` errors.
+
+> **Deploying on Streamlit Cloud?** Add the same variables under **Settings → Secrets** (TOML
+> format). Streamlit exposes secrets as environment variables, so the app picks them up
+> automatically. Reboot the app after editing Secrets.
+
+**Streamlit Cloud → Settings → Secrets** (minimal, uses the default Gemini model):
+
+```toml
+GEMINI_API_KEY = "your_google_ai_studio_key_here"
+GOOGLE_API_KEY = "your_google_ai_studio_key_here"
+SERPER_API_KEY = "your_serper_api_key_here"
+# Leave CREW_LLM unset to use the default gemini/gemini-3.1-flash-lite.
+# To use the fallback instead, uncomment BOTH lines below:
+# CREW_LLM = "openrouter/deepseek/deepseek-chat-v3-0324:free"
+# OPENROUTER_API_KEY = "your_openrouter_key_here"
+```
 
 ### 3. Launch the Application
 
